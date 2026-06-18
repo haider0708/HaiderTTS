@@ -1,0 +1,57 @@
+FROM espnet/espnet:gpu-latest
+
+ARG DEBIAN_FRONTEND=noninteractive
+ARG ESPNET_PIP_VERSION=202402
+
+ENV PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    ESPNET_ROOT=/opt/espnet \
+    PATH=/opt/espnet/utils:/opt/espnet/tools:$PATH
+
+USER root
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    curl \
+    ffmpeg \
+    gnupg \
+    libsndfile1 \
+    sox \
+    wget \
+    espeak-ng \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN wget -q -O - https://dl.google.com/linux/linux_signing_key.pub \
+    | gpg --dearmor > /usr/share/keyrings/google-linux-signing-keyring.gpg \
+    && echo "deb [arch=amd64 signed-by=/usr/share/keyrings/google-linux-signing-keyring.gpg] http://dl.google.com/linux/chrome/deb/ stable main" \
+    > /etc/apt/sources.list.d/google-chrome.list \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends google-chrome-stable \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /workspace
+COPY requirements.txt /tmp/haidertts-requirements.txt
+
+RUN python -m pip install --upgrade "pip<26" "setuptools<74" wheel \
+    && python -m pip uninstall -y espnet || true \
+    && python -m pip install "espnet==${ESPNET_PIP_VERSION}" "scipy==1.10.1" \
+    && python -m pip install \
+      arabic_pronounce==0.2.5 \
+      "huggingface_hub>=0.23" \
+      "loguru>=0.7" \
+      "pandas>=2.0,<3" \
+      "pydub>=0.25" \
+      "pyarabic>=0.6.15" \
+      "pytest>=8.0" \
+      "requests>=2.31" \
+      "selenium>=4.12" \
+      "tqdm>=4.66" \
+      "Unidecode>=1.3" \
+    && python -m pip install "tensorboardX>=1.8" "yq>=2.10.0" gdown \
+    && python -m pip install --no-build-isolation --no-deps "parallel_wavegan==0.6.1" \
+    && python -m pip install "contourpy<1.3" truststore \
+    && python -m pip uninstall -y mkl-random mkl-fft mkl-umath
+
+RUN if [ -d /espnet ] && [ ! -e /opt/espnet ]; then ln -s /espnet /opt/espnet; fi
+
+CMD ["/bin/bash"]

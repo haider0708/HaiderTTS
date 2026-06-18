@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment
+.env
+.venv/
+venv/
+env/
+
+# Generated data and model artifacts
+audit_runs/
+data/
+data_contract/
+data_paper/
+downloads/
+dump/
+espnet_work/
+espnet_work_contract/
+espnet_work_paper/
+exp/
+outputs/
+
+# Audio/model binaries
+*.mp3
+*.wav
+*.flac
+*.pth
+*.pt
+*.pkl
+*.ckpt
+*.onnx
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+*.swp
+*.swo
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

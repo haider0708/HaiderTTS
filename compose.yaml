@@ -1,0 +1,22 @@
+name: haidertts
+
+services:
+  haidertts:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.legacy
+    image: haidertts:legacy
+    working_dir: /workspace
+    gpus: all
+    environment:
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+      PYTHONPATH: /workspace
+      ESPNET_ROOT: /opt/espnet
+    volumes:
+      - .:/workspace
+      - ./data:/workspace/data
+      - ./downloads:/workspace/downloads
+      - ./espnet_work:/workspace/espnet_work
+      - ./exp:/workspace/exp
+      - ./outputs:/workspace/outputs
